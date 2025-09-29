@@ -16,22 +16,34 @@ public class SampleBackgroundService : BackgroundService
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            using (var scope = _serviceProvider.CreateScope())
+            try
             {
-                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
-                var sample = new SampleData
+                using (var scope = _serviceProvider.CreateScope())
                 {
-                    Text = "Random text " + Guid.NewGuid(),
-                    CreatedAt = DateTime.UtcNow
-                };
-                db.Samples.Add(sample);
-                await db.SaveChangesAsync(stoppingToken);
+                    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-                var allData = await db.Samples.OrderByDescending(s => s.Id).Take(5).ToListAsync(stoppingToken);
-                Console.WriteLine($"Fetched {allData.Count} items. Latest: {allData.FirstOrDefault()?.Text}");
+                    var sample = new SampleData
+                    {
+                        Text = "Random text " + Guid.NewGuid(),
+                        CreatedAt = DateTime.UtcNow
+                    };
+                    db.Samples.Add(sample);
+                    await db.SaveChangesAsync(stoppingToken);
 
-                await Task.Delay(10000, stoppingToken);
+                    var allData = await db.Samples.OrderByDescending(s => s.Id).Take(5).ToListAsync(stoppingToken);
+                    Console.WriteLine($"Fetched {allData.Count} items. Latest: {allData.FirstOrDefault()?.Text}");
+
+                    var random = new Random();
+                    int delayMs = random.Next(1, 10);
+
+                    await db.Database.ExecuteSqlRawAsync($"WAITFOR DELAY '00:00:{delayMs:D2}'", cancellationToken: stoppingToken);
+
+                
+                    await Task.Delay(10000, stoppingToken);
+                }
+            }
+            catch (Exception e)
+            {
             }
         }
     }

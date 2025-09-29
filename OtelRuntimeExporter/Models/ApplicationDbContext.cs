@@ -11,12 +11,12 @@ public class SampleData
     public DateTime CreatedAt { get; set; }
 }
 
-public class SqliteDbContext : DbContext
+public class ApplicationDbContext : DbContext
 {
     public DbSet<SampleData> Samples { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSqlite("Data Source=sample.db");
+        optionsBuilder.UseSqlServer("Server=localhost,1433;Database=MyApp;User Id=sa;Password=MyStrongP@ssw0rd1;TrustServerCertificate=True;");
     }
 }
